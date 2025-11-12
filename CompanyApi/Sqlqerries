@@ -1,0 +1,43 @@
+--1. Get department-wise total employee count
+SELECT d.Name AS DepartmentName,
+       COUNT(e.Id) AS TotalEmployees
+FROM Departments d
+LEFT JOIN Employees e ON d.Id = e.DepartmentId AND e.IsDeleted = 0
+WHERE d.IsDeleted = 0
+GROUP BY d.Name;
+
+--2. Get employees who joined in the last 1 year
+SELECT Name, DateOfJoin, Salary, DepartmentId
+FROM Employees
+WHERE IsDeleted = 0
+  AND DateOfJoin >= DATEADD(YEAR, -1, GETDATE());
+
+--3. Get average salary department-wise (for active departments only)
+SELECT d.Name AS DepartmentName,
+       AVG(e.Salary) AS AverageSalary
+FROM Departments d
+INNER JOIN Employees e ON d.Id = e.DepartmentId
+WHERE d.IsDeleted = 0 AND e.IsDeleted = 0
+GROUP BY d.Name;
+
+--4. Find employees earning above their department’s average salary
+SELECT e.Name AS EmployeeName,
+       e.Salary,
+       d.Name AS DepartmentName
+FROM Employees e
+INNER JOIN Departments d ON e.DepartmentId = d.Id
+WHERE e.IsDeleted = 0 AND d.IsDeleted = 0
+  AND e.Salary > (
+      SELECT AVG(e2.Salary)
+      FROM Employees e2
+      WHERE e2.DepartmentId = e.DepartmentId AND e2.IsDeleted = 0
+  );
+
+--5. Get department with the maximum number of employees
+SELECT TOP 1 d.Name AS DepartmentName,
+             COUNT(e.Id) AS TotalEmployees
+FROM Departments d
+LEFT JOIN Employees e ON d.Id = e.DepartmentId AND e.IsDeleted = 0
+WHERE d.IsDeleted = 0
+GROUP BY d.Name
+ORDER BY TotalEmployees DESC;
